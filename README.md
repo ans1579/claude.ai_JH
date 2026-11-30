@@ -13,7 +13,7 @@ Claude Code 전역 지침(`~/.claude/CLAUDE.md`)을 Git으로 관리하는 저�
 ## 새 PC에 설치
 
 ```powershell
-git clone <저장소 주소> $HOME\claude-config
+git clone https://github.com/ans1579/claude.ai_JH.git $HOME\claude-config
 ```
 
 ```powershell
