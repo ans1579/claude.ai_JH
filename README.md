@@ -1,0 +1,55 @@
+# claude-config
+
+Claude Code 전역 지침(`~/.claude/CLAUDE.md`)을 Git으로 관리하는 저장소.
+바이브코딩 강의(Claude Code로 시작하는 바이브코딩 입문) 내용과 개인 작업 설정을 합친 지침이다.
+
+## 구성
+
+| 파일 | 역할 |
+|---|---|
+| `CLAUDE.md` | 전역 지침 원본. 수정은 항상 이 파일에서 한다 |
+| `install.ps1` | 원본을 `~/.claude/CLAUDE.md`로 복사한다. 기존 파일이 다르면 백업한다 |
+
+## 새 PC에 설치
+
+```powershell
+git clone <저장소 주소> $HOME\claude-config
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File $HOME\claude-config\install.ps1
+```
+
+## 지침을 고칠 때
+
+1. 저장소의 `CLAUDE.md`를 고친다 (`~/.claude/CLAUDE.md`를 직접 고치지 않는다)
+2. `install.ps1`을 실행해 이 PC에 반영한다
+3. 새 Claude Code 세션에서 의도대로 동작하는지 확인한다
+4. 확인한 상태만 커밋하고 푸시한다
+
+```powershell
+git add CLAUDE.md
+```
+
+```powershell
+git commit -m "지침: 바꾼 내용 한 줄"
+```
+
+```powershell
+git push
+```
+
+## 다른 PC에서 최신으로 맞출 때
+
+```powershell
+git -C $HOME\claude-config pull
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File $HOME\claude-config\install.ps1
+```
+
+## 넣지 않는 것
+
+- 특정 프로젝트에만 쓰는 규칙 → 그 프로젝트의 `CLAUDE.md`
+- 비밀번호, 토큰, 사내 자료 등 민감한 내용 (이 저장소는 공개하지 않는 것을 전제로 하되, 공개되어도 문제없는 내용만 둔다)
