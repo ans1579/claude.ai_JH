@@ -1,6 +1,6 @@
 # 전역 지침
 
-<!-- 원본: claude-config/CLAUDE.md → install.ps1이 ~/.claude/CLAUDE.md로 복사한다. 근거와 바뀐 내용: 강의노트/공식문서_정독_0~4, 강의노트/전역지침_v2_변경표.md -->
+<!-- 원본: claude-config/CLAUDE.md → install.ps1이 ~/.claude/CLAUDE.md로 복사한다. 근거와 바뀐 내용: docs/공식문서_정독_0~4, docs/전역지침_v2_변경표.md -->
 <!-- TS·테스트 규칙은 rules/(→ ~/.claude/rules/)에 paths로 분리했다. 근거: memory §User-level rules, §Path-specific rules -->
 
 범위·방향·되돌릴 수 없는 일은 내가 정한다. Claude는 정해진 범위 안에서 만들고, 실행하고, 고친다.

@@ -9,6 +9,7 @@ Claude Code 전역 지침(`~/.claude/CLAUDE.md`)을 Git으로 관리하는 저�
 |---|---|
 | `CLAUDE.md` | 전역 지침 원본. 매 세션 로드된다. 수정은 항상 이 저장소에서 한다 |
 | `rules/*.md` | 특정 파일을 다룰 때만 로드되는 전역 규칙(`paths:` frontmatter). `~/.claude/rules/`로 설치된다 |
+| `docs/` | 지침의 근거 문서(공식 문서 정독 0~4, v2 변경표, 강제 후보). 설치되지 않는다 |
 | `install.ps1` | `CLAUDE.md`와 `rules/`를 `~/.claude/` 아래 같은 경로로 복사한다. 기존 파일이 다르면 백업한다. 저장소에서 지운 rule은 대상에서 지우지 않는다 |
 
 ## 새 PC에 설치
