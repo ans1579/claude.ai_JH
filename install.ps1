@@ -1,32 +1,55 @@
 ﻿# Claude Code 전역 지침 설치 스크립트 (Windows PowerShell 5.1+)
-# 저장소의 CLAUDE.md를 ~/.claude/CLAUDE.md로 복사한다.
+# 저장소의 CLAUDE.md와 rules/ 아래 .md 파일을 ~/.claude/ 아래 같은 상대 경로로 복사한다.
 # 기존 파일이 있고 내용이 다르면 타임스탬프를 붙여 백업한 뒤 덮어쓴다.
+# 저장소에서 지운 rules 파일은 대상에서 지우지 않는다. 사용자가 ~/.claude/rules/에 직접 만든 rule을 건드리지 않기 위해서다.
+
+param(
+    # 실제 ~/.claude를 건드리지 않고 다른 폴더에 설치해 보며 확인하려고 둔 인자
+    [string]$TargetRoot = (Join-Path $HOME '.claude')
+)
 
 $ErrorActionPreference = 'Stop'
 
-$source = Join-Path $PSScriptRoot 'CLAUDE.md'
-$targetDir = Join-Path $HOME '.claude'
-$target = Join-Path $targetDir 'CLAUDE.md'
-
-if (-not (Test-Path $source)) {
-    throw "원본 파일이 없습니다: $source"
-}
-
-if (-not (Test-Path $targetDir)) {
-    New-Item -ItemType Directory -Path $targetDir | Out-Null
-}
-
-if (Test-Path $target) {
-    $same = (Get-FileHash $source).Hash -eq (Get-FileHash $target).Hash
-    if ($same) {
-        Write-Output "이미 최신입니다: $target"
-        exit 0
+function Install-ConfigFile {
+    param(
+        [Parameter(Mandatory)] [string]$Source,
+        [Parameter(Mandatory)] [string]$Target
+    )
+    $targetDir = Split-Path $Target -Parent
+    if (-not (Test-Path $targetDir)) {
+        New-Item -ItemType Directory -Path $targetDir | Out-Null
     }
-    $backup = "$target.bak-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
-    Copy-Item $target $backup
-    Write-Output "기존 파일 백업: $backup"
+    if (Test-Path $Target) {
+        if ((Get-FileHash $Source).Hash -eq (Get-FileHash $Target).Hash) {
+            Write-Output "이미 최신: $Target"
+            return
+        }
+        # 백업 이름이 .md로 끝나지 않아야 rules 폴더에서 rule로 다시 로드되지 않는다
+        $backup = "$Target.bak-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+        Copy-Item $Target $backup
+        Write-Output "기존 파일 백업: $backup"
+    }
+    Copy-Item $Source $Target -Force
+    Write-Output "설치: $Target"
 }
 
-Copy-Item $source $target -Force
-Write-Output "설치 완료: $target"
-Write-Output "새 Claude Code 세션부터 적용됩니다."
+$claudeMd = Join-Path $PSScriptRoot 'CLAUDE.md'
+if (-not (Test-Path $claudeMd)) {
+    throw "원본 파일이 없습니다: $claudeMd"
+}
+Install-ConfigFile -Source $claudeMd -Target (Join-Path $TargetRoot 'CLAUDE.md')
+
+$rulesSource = Join-Path $PSScriptRoot 'rules'
+if (-not (Test-Path $rulesSource)) {
+    Write-Output "rules 폴더가 없어 rules 설치를 건너뜀: $rulesSource"
+} else {
+    $ruleFiles = @(Get-ChildItem -Path $rulesSource -Filter '*.md' -File -Recurse)
+    $rulesRootFull = (Resolve-Path $rulesSource).Path
+    foreach ($rule in $ruleFiles) {
+        $relative = $rule.FullName.Substring($rulesRootFull.Length).TrimStart('\', '/')
+        Install-ConfigFile -Source $rule.FullName -Target (Join-Path (Join-Path $TargetRoot 'rules') $relative)
+    }
+    Write-Output "rules 파일 $($ruleFiles.Count)개 처리"
+}
+
+Write-Output "새 Claude Code 세션부터 적용됩니다. 확인: 새 세션에서 /context all → Memory files"

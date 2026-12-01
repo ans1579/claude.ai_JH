@@ -7,8 +7,9 @@ Claude Code 전역 지침(`~/.claude/CLAUDE.md`)을 Git으로 관리하는 저�
 
 | 파일 | 역할 |
 |---|---|
-| `CLAUDE.md` | 전역 지침 원본. 수정은 항상 이 파일에서 한다 |
-| `install.ps1` | 원본을 `~/.claude/CLAUDE.md`로 복사한다. 기존 파일이 다르면 백업한다 |
+| `CLAUDE.md` | 전역 지침 원본. 매 세션 로드된다. 수정은 항상 이 저장소에서 한다 |
+| `rules/*.md` | 특정 파일을 다룰 때만 로드되는 전역 규칙(`paths:` frontmatter). `~/.claude/rules/`로 설치된다 |
+| `install.ps1` | `CLAUDE.md`와 `rules/`를 `~/.claude/` 아래 같은 경로로 복사한다. 기존 파일이 다르면 백업한다. 저장소에서 지운 rule은 대상에서 지우지 않는다 |
 
 ## 새 PC에 설치
 
@@ -28,7 +29,7 @@ powershell -ExecutionPolicy Bypass -File $HOME\claude-config\install.ps1
 4. 확인한 상태만 커밋하고 푸시한다
 
 ```powershell
-git add CLAUDE.md
+git add CLAUDE.md rules
 ```
 
 ```powershell
