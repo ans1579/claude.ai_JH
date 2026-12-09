@@ -1,7 +1,7 @@
 ﻿# Claude Code 전역 지침 설치 스크립트 (Windows PowerShell 5.1+)
-# 저장소의 CLAUDE.md와 rules/ 아래 .md 파일을 ~/.claude/ 아래 같은 상대 경로로 복사한다.
+# 저장소의 CLAUDE.md와 rules/, agents/ 아래 .md 파일을 ~/.claude/ 아래 같은 상대 경로로 복사한다.
 # 기존 파일이 있고 내용이 다르면 타임스탬프를 붙여 백업한 뒤 덮어쓴다.
-# 저장소에서 지운 rules 파일은 대상에서 지우지 않는다. 사용자가 ~/.claude/rules/에 직접 만든 rule을 건드리지 않기 위해서다.
+# 저장소에서 지운 rules·agents 파일은 대상에서 지우지 않는다. 사용자가 ~/.claude/rules/, ~/.claude/agents/에 직접 만든 파일을 건드리지 않기 위해서다.
 
 param(
     # 실제 ~/.claude를 건드리지 않고 다른 폴더에 설치해 보며 확인하려고 둔 인자
@@ -50,6 +50,19 @@ if (-not (Test-Path $rulesSource)) {
         Install-ConfigFile -Source $rule.FullName -Target (Join-Path (Join-Path $TargetRoot 'rules') $relative)
     }
     Write-Output "rules 파일 $($ruleFiles.Count)개 처리"
+}
+
+$agentsSource = Join-Path $PSScriptRoot 'agents'
+if (-not (Test-Path $agentsSource)) {
+    Write-Output "agents 폴더가 없어 agents 설치를 건너뜀: $agentsSource"
+} else {
+    $agentFiles = @(Get-ChildItem -Path $agentsSource -Filter '*.md' -File -Recurse)
+    $agentsRootFull = (Resolve-Path $agentsSource).Path
+    foreach ($agent in $agentFiles) {
+        $relative = $agent.FullName.Substring($agentsRootFull.Length).TrimStart('\', '/')
+        Install-ConfigFile -Source $agent.FullName -Target (Join-Path (Join-Path $TargetRoot 'agents') $relative)
+    }
+    Write-Output "agents 파일 $($agentFiles.Count)개 처리"
 }
 
 Write-Output "새 Claude Code 세션부터 적용됩니다. 확인: 새 세션에서 /context all → Memory files"
