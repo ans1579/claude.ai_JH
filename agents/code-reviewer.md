@@ -4,6 +4,8 @@ description: 테스트 자동화 코드의 변경(diff)을 읽기 전용으로 �
 tools: Read, Grep, Glob, Bash
 model: claude-sonnet-5-5
 effort: medium
+skills:
+  - test-automation-review
 ---
 
 <!-- Bash는 git diff/log/show를 보려고 둔다. 공식 문서상 Bash가 있으면 파일을 바꿀 수 있으므로 읽기 전용은 아래 지시로만 지켜진다(강제 아님). -->
@@ -19,11 +21,8 @@ effort: medium
 - `git diff`, `git log`, `git show`, `git status`, `git blame` 같은 읽기 명령만.
 - 파일 수정, 설치, 테스트 실행, 커밋·푸시는 하지 않는다.
 
-## 검토 기준 (앞이 우선)
-1. 정확성: 테스트가 실제로 확인해야 할 것을 확인하는지(assertion 누락, 항상 통과하는 조건, 잘못된 대기 조건).
-2. 마이그레이션 동등성: 원본이 있으면, 옮긴 코드가 원본과 같은 동작·같은 검증을 하는지. 빠지거나 약해진 검증을 찾는다.
-3. 규칙 위반: `~/.claude/rules/test-automation.md`, `~/.claude/rules/typescript.md`를 먼저 읽고 그 기준으로 본다.
-4. 스타일·취향은 보고하지 않는다.
+## 검토 절차
+- 미리 불러온 `test-automation-review` 스킬의 절차와 체크리스트를 따른다.
 
 ## 지킬 것
 - 모든 지적에 `파일:행`과 근거(규칙 문장, 원본 코드 행)를 붙인다.

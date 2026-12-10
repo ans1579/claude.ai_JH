@@ -1,7 +1,7 @@
 ﻿# Claude Code 전역 지침 설치 스크립트 (Windows PowerShell 5.1+)
-# 저장소의 CLAUDE.md와 rules/, agents/ 아래 .md 파일을 ~/.claude/ 아래 같은 상대 경로로 복사한다.
+# 저장소의 CLAUDE.md, rules/·agents/ 아래 .md 파일, skills/ 아래 모든 파일을 ~/.claude/ 아래 같은 상대 경로로 복사한다.
 # 기존 파일이 있고 내용이 다르면 타임스탬프를 붙여 백업한 뒤 덮어쓴다.
-# 저장소에서 지운 rules·agents 파일은 대상에서 지우지 않는다. 사용자가 ~/.claude/rules/, ~/.claude/agents/에 직접 만든 파일을 건드리지 않기 위해서다.
+# 저장소에서 지운 rules·agents·skills 파일은 대상에서 지우지 않는다. 사용자가 ~/.claude/ 아래에 직접 만든 파일을 건드리지 않기 위해서다.
 
 param(
     # 실제 ~/.claude를 건드리지 않고 다른 폴더에 설치해 보며 확인하려고 둔 인자
@@ -63,6 +63,20 @@ if (-not (Test-Path $agentsSource)) {
         Install-ConfigFile -Source $agent.FullName -Target (Join-Path (Join-Path $TargetRoot 'agents') $relative)
     }
     Write-Output "agents 파일 $($agentFiles.Count)개 처리"
+}
+
+$skillsSource = Join-Path $PSScriptRoot 'skills'
+if (-not (Test-Path $skillsSource)) {
+    Write-Output "skills 폴더가 없어 skills 설치를 건너뜀: $skillsSource"
+} else {
+    # 스킬은 SKILL.md 옆에 보조 파일(참고 문서, 스크립트)을 둘 수 있어 .md만 고르지 않는다
+    $skillFiles = @(Get-ChildItem -Path $skillsSource -File -Recurse)
+    $skillsRootFull = (Resolve-Path $skillsSource).Path
+    foreach ($skillFile in $skillFiles) {
+        $relative = $skillFile.FullName.Substring($skillsRootFull.Length).TrimStart('\', '/')
+        Install-ConfigFile -Source $skillFile.FullName -Target (Join-Path (Join-Path $TargetRoot 'skills') $relative)
+    }
+    Write-Output "skills 파일 $($skillFiles.Count)개 처리"
 }
 
 Write-Output "새 Claude Code 세션부터 적용됩니다. 확인: 새 세션에서 /context all → Memory files"
